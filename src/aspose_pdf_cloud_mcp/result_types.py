@@ -1,7 +1,5 @@
 """Typed result contracts shared by operations, CLI, and MCP."""
 
-from __future__ import annotations
-
 from typing import Any, NotRequired
 
 from typing_extensions import TypedDict
@@ -13,6 +11,7 @@ class ErrorPayload(TypedDict):
     details: NotRequired[dict[str, Any]]
 
 
+# Evaluate NotRequired eagerly so the MCP SDK sees the correct runtime schema.
 class ToolResponse(TypedDict):
     ok: bool
     data: NotRequired[Any]

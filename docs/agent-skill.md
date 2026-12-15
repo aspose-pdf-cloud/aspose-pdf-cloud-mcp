@@ -11,6 +11,9 @@ python -m pip install aspose-pdf-cloud-mcp
 
 ## Codex
 
+The [Codex plugin](codex-plugin.md) bundles the skill and registers the MCP
+server together. For standalone skill installation, use the command below.
+
 Install the bundled skill into your personal Codex skills directory:
 
 ```powershell
