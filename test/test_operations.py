@@ -445,7 +445,12 @@ def test_pdfa_versions_are_discovered_from_sdk(monkeypatch):
     assert result["default"] == "PDFA1B"
 
 
-def test_normalize_pdfa_version_rejects_unsupported_values():
+def test_normalize_pdfa_version_rejects_unsupported_values(monkeypatch):
+    class FakePdfAType:
+        PDFA1B = "PDFA1B"
+
+    monkeypatch.setattr(operations.asposepdfcloud, "PdfAType", FakePdfAType)
+
     with pytest.raises(operations.AsposePdfToolError, match="PDF/A version"):
         operations.normalize_pdfa_version("PDF/A-2B")
 
