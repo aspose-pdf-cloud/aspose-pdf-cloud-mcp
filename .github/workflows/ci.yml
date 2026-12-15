@@ -57,7 +57,8 @@ jobs:
           /tmp/apdf-wheel/bin/python scripts/smoke_test.py
       - name: Smoke-test the plugin MCP executable
         run: PATH="/tmp/apdf-wheel/bin:$PATH" /tmp/apdf-wheel/bin/python scripts/smoke_codex_plugin.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
+
         with:
           name: distributions
           path: dist/*
