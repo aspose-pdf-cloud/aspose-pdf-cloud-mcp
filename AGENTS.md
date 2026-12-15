@@ -36,20 +36,20 @@ the dynamic version with a static version.
 
 ## Version and release maintenance
 
-Version 1.0.0 is the existing release; current development targets 1.1.0.
-Preserve the `v1.0.0` tag and the historical 1.0.0 changelog entry. Keep
-ongoing changes under `Unreleased` until preparing the 1.1.0 release, then
-rename that section to `1.1.0` with the actual release date.
+Version 1.1.0 is the latest release. Current development targets 1.2.0.
+Preserve the existing release tags and historical changelog entries. Keep
+ongoing changes under `Unreleased` until preparing the 1.2.0 release, then
+rename that section to `1.2.0` with the actual release date.
 
-Treat 1.1.0 as a backward-compatible minor release: preserve existing CLI
+Treat 1.2.0 as a backward-compatible minor release: preserve existing CLI
 commands, MCP tool names, arguments, response contracts, and error codes.
 Flag unavoidable breaking changes for a versioning decision before proceeding.
 Dependency/API migrations must also be reflected in installation and client
 configuration documentation.
 
-Use `v1.1.0` for the next release tag and `1.1.0` in release verification
+Use `v1.2.0` for the next release tag and `1.2.0` in release verification
 examples. Let setuptools-scm derive development versions from Git history;
-do not force a stable 1.1.0 version during development. Follow
+do not force a stable 1.2.0 version during development. Follow
 `docs/publishing.md` for release checks. Create or push release tags and
 publish packages only when the user explicitly requests that release action.
 

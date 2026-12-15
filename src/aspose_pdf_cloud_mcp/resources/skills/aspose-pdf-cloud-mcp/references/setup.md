@@ -28,6 +28,14 @@ for PyPI API token setup and `vX.Y.Z` releases.
 
 ## Environment
 
+In Codex, the Aspose PDF Cloud plugin bundles the skill and registers the MCP
+server. Install the Python package first and make `apdf` available on the
+PATH used to launch Codex. Open the trusted repository in the desktop app
+and install the plugin from the **Aspose PDF Cloud** marketplace. To switch
+from manual configuration, disable the manual MCP entry and any duplicate
+standalone skill. Start a new local session and call `list_pdfa_versions`
+to verify that the MCP server starts.
+
 Set required credentials:
 
 ```powershell

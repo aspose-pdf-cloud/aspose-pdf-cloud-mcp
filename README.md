@@ -1,11 +1,10 @@
-# Aspose.PDF Cloud CLI + MCP Tools v1.1.0
+# Aspose.PDF Cloud CLI + MCP Tools
 
 Aspose.PDF Cloud CLI exposes Aspose PDF Cloud storage and PDF operations through
 both a command-line interface and an MCP server.
 
-Version 1.1.0 adds PDF attachment listing and extraction, upgrades the MCP
-server to the MCP Python SDK 2.x, and adds Git-based package versioning and
-release automation. See [CHANGELOG.md](CHANGELOG.md) for the release notes.
+The upcoming 1.2.0 release adds a Codex plugin that bundles the MCP server
+configuration and agent skill. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## How to Get Your Aspose.PDF Cloud Credentials
 
@@ -16,8 +15,8 @@ release automation. See [CHANGELOG.md](CHANGELOG.md) for the release notes.
 
 ## Installation
 
-Requires Python 3.11 or later. Version 1.1.0 uses Aspose.PDF Cloud SDK 26.x
-and MCP Python SDK 2.x; pip installs these dependencies automatically.
+Requires Python 3.11 or later. The package uses Aspose.PDF Cloud SDK 26.x
+and MCP Python SDK 2.x. Pip installs these dependencies automatically.
 
 Install from PyPI:
 
@@ -107,6 +106,12 @@ aspose-pdf-cloud-cli mcp serve
 Codex MCP configuration examples are available in
 [docs/mcp-config.md](https://github.com/aspose-pdf-cloud/aspose-pdf-cloud-mcp/blob/main/docs/mcp-config.md), with a copy-pasteable helper at
 [examples/codex-mcp-config.toml](https://github.com/aspose-pdf-cloud/aspose-pdf-cloud-mcp/blob/main/examples/codex-mcp-config.toml).
+
+## Codex Plugin
+
+Install **Aspose PDF Cloud** from this repository's Codex marketplace to
+register the MCP server and bundled skill together. See
+[Codex plugin setup](docs/codex-plugin.md) for prerequisites and migration.
 
 ## Codex Prompts
 

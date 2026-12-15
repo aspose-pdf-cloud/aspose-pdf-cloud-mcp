@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
+from functools import wraps
+from typing import ParamSpec
+
 from mcp.server.mcpserver import MCPServer
+from mcp.types import CallToolResult, TextContent
 
 from . import __version__, operations
 from .mcp_adapter import call_tool
@@ -15,15 +21,34 @@ mcp = MCPServer(
     version=__version__,
 )
 
+P = ParamSpec("P")
 
-@mcp.tool()
+
+def _register_tool(func: Callable[P, ToolResponse]) -> Callable[P, ToolResponse]:
+    # Keep the tool signature and output schema, and bypass SDK serialization
+    # that fills absent optional keys with null.
+    @wraps(func)
+    def wire_call(*args: P.args, **kwargs: P.kwargs) -> CallToolResult:
+        result = func(*args, **kwargs)
+        return CallToolResult(
+            content=[
+                TextContent(type="text", text=json.dumps(result, default=str, indent=2))
+            ],
+            structured_content=result,
+        )
+
+    mcp.add_tool(wire_call)
+    return func
+
+
+@_register_tool
 def list_files(path: str, storage_name: str | None = None) -> ToolResponse:
     """List files and folders in Aspose storage."""
 
     return call_tool(operations.list_files, path, storage_name)
 
 
-@mcp.tool()
+@_register_tool
 def upload_file(
         local_path: str,
         remote_path: str,
@@ -34,7 +59,7 @@ def upload_file(
     return call_tool(operations.upload_file, local_path, remote_path, storage_name)
 
 
-@mcp.tool()
+@_register_tool
 def download_file(
         remote_path: str,
         local_path: str,
@@ -54,7 +79,7 @@ def download_file(
     )
 
 
-@mcp.tool()
+@_register_tool
 def merge_pdfs(
         inputs: list[str] | None,
         output_name: str,
@@ -67,7 +92,7 @@ def merge_pdfs(
     return call_tool(operations.merge_pdfs, inputs, output_name, folder, storage, from_folder)
 
 
-@mcp.tool()
+@_register_tool
 def split_pdf(
         name: str,
         ranges: str | None = None,
@@ -79,14 +104,14 @@ def split_pdf(
     return call_tool(operations.split_pdf, name, ranges, folder, storage)
 
 
-@mcp.tool()
+@_register_tool
 def list_pdfa_versions() -> ToolResponse:
     """List PDF/A conversion targets supported by the installed SDK."""
 
     return call_tool(operations.list_pdfa_versions)
 
 
-@mcp.tool()
+@_register_tool
 def convert_pdf_to_pdfa(
         name: str,
         out_path: str,
@@ -106,7 +131,7 @@ def convert_pdf_to_pdfa(
     )
 
 
-@mcp.tool()
+@_register_tool
 def extract_text(
         name: str,
         folder: str | None = None,
@@ -117,7 +142,7 @@ def extract_text(
     return call_tool(operations.extract_text, name, folder, storage)
 
 
-@mcp.tool()
+@_register_tool
 def extract_tables(
         name: str,
         pages: str | None = None,
@@ -129,7 +154,7 @@ def extract_tables(
     return call_tool(operations.extract_tables, name, pages, folder, storage)
 
 
-@mcp.tool()
+@_register_tool
 def list_images(
         name: str,
         pages: str | None = None,
@@ -141,7 +166,7 @@ def list_images(
     return call_tool(operations.list_images, name, pages, folder, storage)
 
 
-@mcp.tool()
+@_register_tool
 def extract_images(
         name: str,
         pages: str | None = None,
@@ -163,7 +188,7 @@ def extract_images(
     )
 
 
-@mcp.tool()
+@_register_tool
 def extract_image(
         name: str,
         page: int,
@@ -187,7 +212,7 @@ def extract_image(
     )
 
 
-@mcp.tool()
+@_register_tool
 def list_attachments(
     name: str, folder: str | None = None, storage: str | None = None
 ) -> ToolResponse:
@@ -195,7 +220,7 @@ def list_attachments(
     return call_tool(operations.list_attachments, name, folder, storage)
 
 
-@mcp.tool()
+@_register_tool
 def extract_attachment(
     name: str,
     index: int,
@@ -216,7 +241,7 @@ def extract_attachment(
     )
 
 
-@mcp.tool()
+@_register_tool
 def extract_attachments(
     name: str,
     output_dir: str,

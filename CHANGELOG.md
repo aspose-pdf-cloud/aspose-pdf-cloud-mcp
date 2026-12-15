@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Target release **1.2.0**.
+
+### Added
+
+- Repo-local Codex plugin for Aspose PDF Cloud with the bundled skill and the
+  existing stdio MCP server.
+
+### Fixed
+
+- Preserve optional fields in the MCP response schema so the stdio server
+  accepts both success and error envelopes.
+
 ## [1.1.0] - 2026-10-09
 
 ### Added

@@ -1,6 +1,6 @@
 ---
 name: aspose-pdf-cloud-mcp
-description: Use Aspose.PDF Cloud CLI and its Aspose PDF Cloud MCP server for PDF/storage automation. Trigger when the user wants to configure or use the Aspose.PDF MCP server, connect Codex or Claude Code to Aspose PDF Cloud, list/upload/download Aspose storage files, merge or split PDFs, convert PDFs to PDF/A, extract PDF text or tables, write sample agent prompts for Aspose.PDF, run live Aspose.PDF smoke tests, or troubleshoot Aspose.PDF Cloud CLI/MCP setup and credential handling.
+description: Use the Aspose PDF Cloud Codex plugin, CLI, and MCP server for PDF and storage automation. Use for setup in Codex or Claude Code, listing/uploading/downloading cloud files, merging or splitting PDFs, converting to PDF/A, extracting PDF text, tables, images, or embedded attachments, writing sample prompts, running authorized smoke tests, or troubleshooting setup and credentials.
 ---
 
 # Aspose.PDF Cloud MCP
@@ -34,6 +34,12 @@ When Aspose.PDF MCP tools are active, use them for:
 - `list_images(name, pages=None, folder=None, storage=None)`
 - `extract_images(name, pages=None, dest_folder=None, image_format="png", folder=None, storage=None)`
 - `extract_image(name, page, index, dest_folder=None, image_format="png", folder=None, storage=None)`
+- `list_attachments(name, folder=None, storage=None)`
+- `extract_attachment(name, index, local_path, folder=None, storage=None, overwrite=False)`
+- `extract_attachments(name, output_dir, folder=None, storage=None, overwrite=False)`
+
+List attachments to get the one-based index before extracting a single file.
+Use explicit local destinations and preserve the default overwrite protection.
 
 ### Error Handling
 

@@ -12,7 +12,12 @@ The MCP server runs over stdio:
 aspose-pdf-cloud-cli mcp serve
 ```
 
-## Codex
+## Codex plugin
+
+The [Codex plugin](codex-plugin.md) registers the server and skill from the
+repo marketplace.
+
+## Codex manual setup
 
 Add an MCP server entry to your Codex `config.toml`.
 

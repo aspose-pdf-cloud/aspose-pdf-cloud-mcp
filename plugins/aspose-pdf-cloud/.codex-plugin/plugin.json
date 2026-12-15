@@ -1,0 +1,14 @@
+{
+  "name": "aspose-pdf-cloud",
+  "version": "0.1.0",
+  "description": "Manage Aspose PDF Cloud storage, work with PDFs, and extract document content.",
+  "author": { "name": "Aspose.PDF Team", "email": "pdf@aspose.com" },
+  "repository": "https://github.com/aspose-pdf-cloud/aspose-pdf-cloud-mcp",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Aspose PDF Cloud",
+    "category": "Productivity"
+  }
+}

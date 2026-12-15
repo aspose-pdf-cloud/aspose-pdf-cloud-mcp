@@ -2,6 +2,9 @@
 
 ## Codex
 
+The Aspose PDF Cloud plugin already registers the server. Use the manual entry
+below for standalone MCP configuration.
+
 Prefer inherited environment variables so secrets remain outside config files:
 
 ```toml
