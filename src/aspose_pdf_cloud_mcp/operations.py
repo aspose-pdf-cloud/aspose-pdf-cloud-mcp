@@ -8,6 +8,7 @@ import asposepdfcloud
 
 from ._operation_core import AsposePdfToolError, to_plain_data
 from .document_operations import (
+    convert_pdf,
     convert_pdf_to_pdfa,
     format_pdfa_version,
     list_pdfa_versions,
@@ -33,6 +34,7 @@ from .storage_operations import download_file, list_files, test_auth, upload_fil
 __all__ = [
     "AsposePdfToolError",
     "asposepdfcloud",
+    "convert_pdf",
     "convert_pdf_to_pdfa",
     "download_file",
     "extract_attachment",

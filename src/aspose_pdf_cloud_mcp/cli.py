@@ -329,6 +329,26 @@ def list_pdfa_versions(
     console.print(table)
 
 
+@pdf_app.command("convert")
+def convert_pdf(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    out_path: Annotated[str, typer.Argument(help="Output path ending in .docx, .xlsx, or .pptx.")],
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Convert a PDF in Aspose storage to Word, Excel, or PowerPoint."""
+
+    result = _run(lambda: operations.convert_pdf(name, out_path, folder, storage))
+    if as_json:
+        _json(result)
+        return
+    console.print(
+        f"Converted {result['name']} to {result['format'].upper()} at {result['out_path']}.",
+        markup=False,
+    )
+
+
 @pdf_app.command("convert-pdfa")
 def convert_pdf_to_pdfa(
         name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],

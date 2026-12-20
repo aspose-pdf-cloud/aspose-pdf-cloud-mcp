@@ -92,6 +92,9 @@ the CLI:
 - `split_pdf` with optional `ranges`, for example `1-3,4,5-8`
 - `list_pdfa_versions`
 - `convert_pdf_to_pdfa` with `pdfa_version`, for example `PDF/A-1B` or `PDFA3B`
+- `convert_pdf(name, out_path, folder=None, storage=None)` saves a PDF as Word,
+  Excel, or PowerPoint in Aspose storage. The `out_path` extension selects the
+  format (`.docx`, `.xlsx`, or `.pptx`).
 - `extract_text`
 - `extract_tables` with optional `pages`, for example `1,3,4-7,10`
 - `list_images` with optional `pages`, for example `1,3,4-7,10`
