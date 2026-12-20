@@ -66,6 +66,9 @@ aspose-pdf-cloud-cli pdf split sample.pdf --ranges 1-3,4,5-8
 aspose-pdf-cloud-cli pdf pdfa-versions
 aspose-pdf-cloud-cli pdf convert-pdfa sample.pdf /archive/sample-pdfa.pdf --pdfa-version PDF/A-1B
 aspose-pdf-cloud-cli pdf convert-pdfa sample.pdf /archive/sample-pdfa.pdf --type PDFA3B
+aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.docx
+aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.xlsx
+aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.pptx
 aspose-pdf-cloud-cli pdf extract-text sample.pdf --output sample.txt
 aspose-pdf-cloud-cli pdf extract-tables sample.pdf --output tables.json
 aspose-pdf-cloud-cli pdf extract-tables sample.pdf --pages 1,3,4-7,10 --output tables.json

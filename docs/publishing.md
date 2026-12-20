@@ -26,12 +26,11 @@ release workflow.
 
 ## Release a version
 
-Version 1.1.0 is the latest release. The examples below target 1.2.0.
-Preserve the existing release tags and historical changelog entries. During
-development, keep changes under `Unreleased` and let setuptools-scm derive
-the development version. When preparing 1.2.0, rename `Unreleased` to
-`1.2.0` with the actual release date. Do not create the release tag until
-the release commit is ready and validated.
+The examples below use 1.3.0. Preserve the existing release tags and
+historical changelog entries. During development, keep changes under
+`Unreleased` and let setuptools-scm derive the development version. When
+preparing a release, move the entries to a section with the version and the
+actual release date. Create the release tag after validating the release commit.
 
 1. Merge the release changes and update `CHANGELOG.md`. Wait for CI to pass.
 2. Choose an unused stable version, then tag that tested commit:
@@ -39,8 +38,8 @@ the release commit is ready and validated.
    ```powershell
    git checkout main
    git pull --ff-only
-   git tag -a v1.2.0 -m "Release 1.2.0"
-   git push origin v1.2.0
+   git tag -a v1.3.0 -m "Release 1.3.0"
+   git push origin v1.3.0
    ```
 
    Use your actual default branch if it is not `main`. The example version
@@ -51,7 +50,7 @@ the release commit is ready and validated.
 
    ```powershell
    python -m venv .venv-release-check
-   ./.venv-release-check/Scripts/python.exe -m pip install aspose-pdf-cloud-mcp==1.2.0
+   ./.venv-release-check/Scripts/python.exe -m pip install aspose-pdf-cloud-mcp==1.3.0
    ./.venv-release-check/Scripts/apdf.exe --help
    ```
 
@@ -83,8 +82,8 @@ Download the specific package from TestPyPI without resolving dependencies
 there, then install the downloaded wheel with dependencies from PyPI:
 
 ```powershell
-python -m pip download --no-deps --index-url https://test.pypi.org/simple/ --dest test-dist aspose-pdf-cloud-mcp==1.2.0
-python -m pip install ./test-dist/aspose_pdf_cloud_mcp-1.2.0-py3-none-any.whl
+python -m pip download --no-deps --index-url https://test.pypi.org/simple/ --dest test-dist aspose-pdf-cloud-mcp==1.3.0
+python -m pip install ./test-dist/aspose_pdf_cloud_mcp-1.3.0-py3-none-any.whl
 ```
 
 ## Local distribution checks

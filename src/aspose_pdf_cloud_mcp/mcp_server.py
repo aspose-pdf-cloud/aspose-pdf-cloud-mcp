@@ -112,6 +112,21 @@ def list_pdfa_versions() -> ToolResponse:
 
 
 @_register_tool
+def convert_pdf(
+    name: str,
+    out_path: str,
+    folder: str | None = None,
+    storage: str | None = None,
+) -> ToolResponse:
+    """Convert a PDF in Aspose storage to DOCX, XLSX, or PPTX.
+
+    The output path in storage must end in .docx, .xlsx, or .pptx to select the format.
+    """
+
+    return call_tool(operations.convert_pdf, name, out_path, folder, storage)
+
+
+@_register_tool
 def convert_pdf_to_pdfa(
         name: str,
         out_path: str,

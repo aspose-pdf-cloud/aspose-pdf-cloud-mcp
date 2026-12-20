@@ -1,6 +1,6 @@
 ---
 name: aspose-pdf-cloud-mcp
-description: Use the Aspose PDF Cloud Codex plugin, CLI, and MCP server for PDF and storage automation. Use for setup in Codex or Claude Code, listing/uploading/downloading cloud files, merging or splitting PDFs, converting to PDF/A, extracting PDF text, tables, images, or embedded attachments, writing sample prompts, running authorized smoke tests, or troubleshooting setup and credentials.
+description: Use the Aspose PDF Cloud Codex plugin, CLI, and MCP server for PDF and storage automation. Use for setup in Codex or Claude Code, listing/uploading/downloading cloud files, merging or splitting PDFs, converting to PDF/A, Word, Excel, or PowerPoint, extracting PDF text, tables, images, or embedded attachments, writing sample prompts, running authorized smoke tests, or troubleshooting setup and credentials.
 ---
 
 # Aspose.PDF Cloud MCP
@@ -29,6 +29,8 @@ When Aspose.PDF MCP tools are active, use them for:
 - `split_pdf(name, ranges=None, folder=None, storage=None)`
 - `list_pdfa_versions()`
 - `convert_pdf_to_pdfa(name, out_path, pdfa_version="PDF/A-1B", folder=None, storage=None)`
+- `convert_pdf(name, out_path, folder=None, storage=None)` saves the output in
+  Aspose storage. Use `.docx`, `.xlsx`, or `.pptx` in `out_path` to select the format.
 - `extract_text(name, folder=None, storage=None)`
 - `extract_tables(name, pages=None, folder=None, storage=None)`
 - `list_images(name, pages=None, folder=None, storage=None)`
@@ -49,7 +51,7 @@ reconstruct or expose the underlying raw exception.
 
 ### Confirmation & Validation
 
-Before executing upload, merge-output, PDF/A conversion output, or download-overwrite operations, confirm the target
+Before executing upload, merge-output, conversion output, or download-overwrite operations, confirm the target
 path unless the user has provided a remote path that includes an explicit filename (e.g., `filename.pdf` or
 `folder/filename.pdf`) and has not used vague language like "somewhere" or "any folder".
 
@@ -122,7 +124,7 @@ For sample agent prompts, read `references/prompts.md`.
 Good Aspose.PDF prompts specify:
 
 - Storage path or local path.
-- Operation: list, upload, download, merge, split, convert to PDF/A, extract text, extract tables, or extract images.
+- Operation: list, upload, download, merge, split, convert to PDF/A, Word, Excel, or PowerPoint, extract text, extract tables, or extract images.
 - Whether writes are allowed.
 - Whether to summarize extracted content or save it.
 
