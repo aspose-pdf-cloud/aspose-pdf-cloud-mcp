@@ -40,7 +40,17 @@ async def main() -> None:
         ):
             initialized = await session.initialize()
             tools = await session.list_tools()
-            assert len(tools.tools) == 15
+            assert {"convert_pdf", "list_pdfa_versions", "list_files"} <= {
+                tool.name for tool in tools.tools
+            }
+            conversion = tool_payload(
+                await session.call_tool(
+                    "convert_pdf", {"name": "sample.pdf", "out_path": "sample.txt"}
+                )
+            )
+            assert conversion.keys() == {"ok", "error"}
+            assert conversion["ok"] is False
+            assert conversion["error"]["code"] == "validation_error"
             versions = tool_payload(await session.call_tool("list_pdfa_versions"))
             assert versions.keys() == {"ok", "data"}
             assert versions["ok"] is True
