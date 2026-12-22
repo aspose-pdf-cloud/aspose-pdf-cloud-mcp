@@ -39,7 +39,6 @@ def test_live_upload_download_roundtrip(tmp_path: Path):
         assert download["local_path"] == str(local_download)
         assert local_download.read_text(encoding="utf-8") == content
     finally:
-        try:
-            api.delete_file(remote_path, storage_name=config.storage_name)
-        except Exception:
-            pass
+        # The SDK sends storage_name=None as a storage called "None".
+        storage = {"storage_name": config.storage_name} if config.storage_name else {}
+        api.delete_file(remote_path, **storage)

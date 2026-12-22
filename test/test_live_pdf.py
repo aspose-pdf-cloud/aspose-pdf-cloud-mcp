@@ -300,9 +300,12 @@ def test_list_form_fields(cloud):
     [
         ("Full Name", "Ada Lovelace", "Ada Lovelace"),
         ("Agree", True, "/Yes"),
+        ("Size", "Small", "/Small"),
         ("Size", "Large", "/Large"),
-        ("Colors", "green", "green"),
+        ("Colors", "green", ["green"]),
+        ("Colors", ["red", "green"], ["red", "green"]),
         ("Colors", ["red", "blue"], ["red", "blue"]),
+        ("Shade", "green", "green"),
         ("Shade", "blue", "blue"),
     ],
 )
@@ -315,3 +318,28 @@ def test_fill_form_field(cloud, field, value, stored):
     assert values.pop(field) == stored
     # Nothing else in the form may change.
     assert all(other in (None, "", "/Off") for other in values.values()), values
+
+
+def test_fill_several_form_fields_at_once(cloud):
+    name = cloud.upload(form_pdf(cloud.local / "form.pdf"))
+    values = {
+        "Full Name": "Ada Lovelace",
+        "Agree": True,
+        "Size": "Large",
+        "Colors": ["green", "blue"],
+        "Shade": "red",
+    }
+
+    result = cloud.run(operations.fill_form_fields, name, values)
+
+    assert stored_values(cloud.download(cloud.path(name))) == {
+        "Full Name": "Ada Lovelace",
+        "Agree": "/Yes",
+        "Size": "/Large",
+        "Colors": ["green", "blue"],
+        "Shade": "red",
+    }
+    selected = {field["name"]: field["selected_items"] for field in result["fields"]}
+    assert selected["Size"] == [2]
+    assert selected["Colors"] == [2, 3]
+    assert selected["Shade"] == [1]

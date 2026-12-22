@@ -37,7 +37,20 @@ FIELDS = [
         "SelectedItems": [1],
         "Values": ["red", "green", "blue"],
     },
+    {"Name": "Size", "Type": "List", "Values": ["Small", "Large"]},
+    {"Name": "Shade", "Type": "List", "Values": ["light", "dark"]},
 ]
+TYPED_FIELDS = {
+    "radiobutton": {"FullName": "Size", "PageIndex": 1, "Selected": -1},
+    "combobox": {
+        "FullName": "Shade",
+        "PageIndex": 1,
+        "Selected": -1,
+        "Editable": False,
+        "SpellCheck": True,
+    },
+    "listbox": {"FullName": "Colors", "PageIndex": 1, "SelectedItems": [1]},
+}
 
 
 def assert_no_passwords(text):
@@ -70,6 +83,11 @@ def cloud(monkeypatch):
             payload = {"Code": 200, "Status": "OK"}
             if url.path.endswith("/fields"):
                 payload["Fields"] = {"List": FIELDS}
+            kind, _, field_name = url.path.partition("/fields/")[2].partition("/")
+            if kind and field_name:
+                payload["Field"] = TYPED_FIELDS[kind]
+            elif kind:
+                payload["Fields"] = {"List": [TYPED_FIELDS[kind]]}
             data = json.dumps(payload).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -258,7 +276,7 @@ def test_list_form_fields_cli_and_mcp_match(cloud):
 
 
 def test_fill_form_fields_cli_and_mcp_send_the_same_update(cloud):
-    options = ["Full Name=A=B", "Agree=true", "Colors=green", "Colors=blue"]
+    options = ["Full Name=A=B", "Agree=true", "Colors=red", "Colors=green"]
     cli_result = runner.invoke(
         cli.app,
         ["pdf", "fill-fields", "a.pdf", "--json"]
@@ -268,7 +286,7 @@ def test_fill_form_fields_cli_and_mcp_send_the_same_update(cloud):
         "fill_form_fields",
         {
             "name": "a.pdf",
-            "values": {"Full Name": "A=B", "Agree": True, "Colors": ["green", "blue"]},
+            "values": {"Full Name": "A=B", "Agree": True, "Colors": ["red", "green"]},
         },
     )
 
@@ -285,7 +303,7 @@ def test_fill_form_fields_cli_and_mcp_send_the_same_update(cloud):
                     "Name": "Colors",
                     "Type": "List",
                     "Values": ["red", "green", "blue"],
-                    "SelectedItems": [2, 3],
+                    "SelectedItems": [1, 2],
                 },
             ]
         }
@@ -301,12 +319,37 @@ def test_fill_form_fields_cli_and_mcp_send_the_same_update(cloud):
         {"Colors": []},
         {"Full Name": ["a", "b"]},
         {"Full Name": "ok", "Missing": "x"},
+        {"Size": ["Small", "Large"]},
+        {"Shade": ["light", "dark"]},
     ],
 )
 def test_fill_form_fields_rejects_bad_values_without_writing(cloud, values):
     response = mcp_server.fill_form_fields("a.pdf", values)
     assert response["error"]["code"] == "validation_error"
     assert not [r for r in cloud if r["call"].startswith("PUT")]
+
+
+@pytest.mark.parametrize(
+    "values,path,expected",
+    [
+        ({"Size": "Large"}, "radiobutton/Size", {"Selected": 2}),
+        ({"Shade": "light"}, "combobox/Shade", {"Selected": 1}),
+        ({"Colors": ["red", "blue"]}, "listbox/Colors", {"SelectedItems": [1, 3]}),
+    ],
+)
+def test_selections_the_generic_update_cannot_store_use_typed_endpoints(
+    cloud, values, path, expected
+):
+    response = mcp_server.fill_form_fields("a.pdf", {"Full Name": "x", **values})
+
+    assert response["ok"] is True, response
+    puts = {r["call"]: r["body"] for r in cloud if r["call"].startswith("PUT")}
+    typed = puts.pop(f"PUT /v3.0/pdf/a.pdf/fields/{path}")
+    assert {key: typed[key] for key in expected} == expected
+    assert "SpellCheck" not in typed
+    # The other field still goes through the generic update.
+    (generic,) = puts.values()
+    assert [field["Name"] for field in generic["List"]] == ["Full Name"]
 
 
 def test_fill_fields_cli_requires_name_and_value():

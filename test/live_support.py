@@ -7,6 +7,12 @@ from pathlib import Path
 
 import pytest
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import (
+    DictionaryObject,
+    NameObject,
+    NumberObject,
+    TextStringObject,
+)
 
 from aspose_pdf_cloud_mcp.config import ConfigError, load_config
 
@@ -121,7 +127,15 @@ def content_pdf(path: Path) -> Path:
     )
     writer = PdfWriter(clone_from=PdfReader(plain))
     for name, data in ATTACHMENTS.items():
-        writer.add_attachment(name, data)
+        attachment = writer.add_attachment(name, data).pdf_object
+        # Aspose can't describe an attachment that has no dates.
+        attachment["/EF"]["/F"].get_object()[NameObject("/Params")] = DictionaryObject(
+            {
+                NameObject("/Size"): NumberObject(len(data)),
+                NameObject("/CreationDate"): TextStringObject("D:20260101000000Z"),
+                NameObject("/ModDate"): TextStringObject("D:20260101000000Z"),
+            }
+        )
     writer.write(path)
     return path
 
