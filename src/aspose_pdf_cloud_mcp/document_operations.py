@@ -300,6 +300,50 @@ def _filled_field(current: dict[str, Any], value: str | bool | Sequence[str]) ->
     return Field(name=name, type=field_type, values=[value])
 
 
+def _choice_kinds(pdf_api: Any, name: str, location: dict[str, Any]) -> dict[str, str]:
+    """Map choice field names to the SDK's name for their type."""
+
+    kinds = {}
+    for kind in ("radio_button", "combo_box", "list_box"):
+        response = _call_api(
+            getattr(pdf_api, f"get_document_{kind}_fields"), name, **location
+        )
+        for item in getattr(getattr(response, "fields", None), "list", None) or []:
+            kinds[item.full_name] = kind
+    return kinds
+
+
+def _needs_typed_endpoint(update: Field, kind: str | None) -> bool:
+    """Tell whether Aspose's generic field update can't store a selection.
+
+    It rejects any selection that includes the last option ("SelectedItems must
+    be a subset of Values"), and saves a combo box value as an array, although
+    PDF requires a string. The typed endpoints do both correctly, but rebuild the
+    field, so other selections keep using the generic update.
+    """
+
+    return kind == "combo_box" or len(update.values) in update.selected_items
+
+
+def _select_options(
+    pdf_api: Any, name: str, update: Field, kind: str, location: dict[str, Any]
+) -> None:
+    field = _call_api(
+        getattr(pdf_api, f"get_{kind}_field"), name, update.name, **location
+    ).field
+    if kind == "list_box":
+        field.selected_items = update.selected_items
+    else:
+        field.selected = update.selected_items[0]
+    if kind == "combo_box":
+        # Aspose reports this for every combo box but refuses to write it back
+        # unless the box is editable, so leave it out.
+        field.spell_check = None
+    _call_api(
+        getattr(pdf_api, f"put_{kind}_field"), name, update.name, field, **location
+    )
+
+
 def fill_form_fields(
     name: str,
     values: Mapping[str, str | bool | Sequence[str]],
@@ -336,19 +380,35 @@ def fill_form_fields(
             f"Form fields not found in {name}: {', '.join(missing)}.",
             code="validation_error",
         )
-    updates = Fields(
-        list=[
-            _filled_field(current[field_name], value)
-            for field_name, value in values.items()
-        ]
-    )
-    response = _call_api(
-        pdf_api.put_update_fields,
-        name,
-        updates,
-        folder=folder,
-        storage=effective_storage,
-    )
+    updates = [
+        _filled_field(current[field_name], value)
+        for field_name, value in values.items()
+    ]
+    location = {"folder": folder, "storage": effective_storage}
+    choices = [update for update in updates if update.type == FieldType.LIST]
+    kinds = _choice_kinds(pdf_api, name, location) if choices else {}
+    typed = []
+    for update in choices:
+        kind = kinds.get(update.name)
+        if kind in {"radio_button", "combo_box"} and len(update.selected_items) > 1:
+            raise AsposePdfToolError(
+                f"Form field '{update.name}' accepts a single option.",
+                code="validation_error",
+            )
+        if _needs_typed_endpoint(update, kind):
+            if kind is None:
+                raise AsposePdfToolError(
+                    f"Could not determine the type of form field '{update.name}'.",
+                    code="api_error",
+                )
+            typed.append((update, kind))
+    for update, kind in typed:
+        _select_options(pdf_api, name, update, kind, location)
+    handled = {update.name for update, _ in typed}
+    generic = [update for update in updates if update.name not in handled]
+    if generic:
+        _call_api(pdf_api.put_update_fields, name, Fields(list=generic), **location)
+    response = _call_api(pdf_api.get_fields, name, **location)
     return {
         "name": name,
         "folder": folder,
