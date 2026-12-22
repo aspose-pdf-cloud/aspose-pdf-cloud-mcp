@@ -3,7 +3,7 @@
 Aspose.PDF Cloud CLI exposes Aspose PDF Cloud storage and PDF operations through
 both a command-line interface and an MCP server.
 
-Version 1.2.0 adds a Codex plugin that bundles the MCP server
+This repository also includes a Codex plugin that bundles the MCP server
 configuration and agent skill. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## How to Get Your Aspose.PDF Cloud Credentials
