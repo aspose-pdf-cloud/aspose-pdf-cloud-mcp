@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+import os
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Annotated, Never, TypeVar
 
@@ -40,6 +41,14 @@ def _handle_error(exc: Exception) -> Never:
     error = error_payload(exc)
     typer.echo(f"Error [{error['code']}]: {error['message']}", err=True)
     raise typer.Exit(code=1) from exc
+
+
+def _password(env_name: str, label: str, *, confirm: bool = False) -> str:
+    """Read a password from the environment or a hidden prompt, never from argv."""
+
+    return os.environ.get(env_name) or typer.prompt(
+        label, hide_input=True, confirmation_prompt=confirm, err=True
+    )
 
 
 def _run(action: Callable[[], T]) -> T:
@@ -584,6 +593,127 @@ def extract_pdf_attachments(
                 name, output_dir, folder, storage, overwrite=overwrite
             )
         )
+    )
+
+
+@pdf_app.command("encrypt")
+def encrypt_pdf(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    algorithm: Annotated[
+        str,
+        typer.Option("--algorithm", help="AESx256, AESx128, RC4x128, or RC4x40."),
+    ] = "AESx256",
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Password-protect a PDF, replacing the stored file.
+
+    Prompts for the passwords unless APDF_USER_PASSWORD and APDF_OWNER_PASSWORD are set.
+    """
+
+    user_password = _password("APDF_USER_PASSWORD", "User password", confirm=True)
+    owner_password = _password("APDF_OWNER_PASSWORD", "Owner password", confirm=True)
+    result = _run(
+        lambda: operations.encrypt_pdf(
+            name, user_password, owner_password, algorithm, folder, storage
+        )
+    )
+    if as_json:
+        _json(result)
+        return
+    console.print(f"Encrypted {result['name']} with {result['algorithm']}.", markup=False)
+
+
+@pdf_app.command("decrypt")
+def decrypt_pdf(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Remove password protection from a PDF, replacing the stored file.
+
+    Prompts for the password unless APDF_PASSWORD is set.
+    """
+
+    password = _password("APDF_PASSWORD", "Password")
+    result = _run(lambda: operations.decrypt_pdf(name, password, folder, storage))
+    if as_json:
+        _json(result)
+        return
+    console.print(f"Decrypted {result['name']}.", markup=False)
+
+
+@pdf_app.command("change-password")
+def change_pdf_password(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Change both passwords of a protected PDF, replacing the stored file.
+
+    Prompts for the passwords unless APDF_OWNER_PASSWORD, APDF_NEW_USER_PASSWORD,
+    and APDF_NEW_OWNER_PASSWORD are set.
+    """
+
+    owner_password = _password("APDF_OWNER_PASSWORD", "Current owner password")
+    new_user = _password("APDF_NEW_USER_PASSWORD", "New user password", confirm=True)
+    new_owner = _password("APDF_NEW_OWNER_PASSWORD", "New owner password", confirm=True)
+    result = _run(
+        lambda: operations.change_pdf_password(
+            name, owner_password, new_user, new_owner, folder, storage
+        )
+    )
+    if as_json:
+        _json(result)
+        return
+    console.print(f"Changed the passwords of {result['name']}.", markup=False)
+
+
+@pdf_app.command("list-fields")
+def list_pdf_form_fields(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+) -> None:
+    """Show form field names, types, and current values as JSON."""
+
+    _json(_run(lambda: operations.list_form_fields(name, folder, storage)))
+
+
+@pdf_app.command("fill-fields")
+def fill_pdf_form_fields(
+    name: Annotated[str, typer.Argument(help="PDF name/path in storage.")],
+    fields: Annotated[
+        list[str],
+        typer.Option(
+            "--field",
+            help="NAME=VALUE. Repeat for more fields, or to select several list options.",
+        ),
+    ],
+    folder: Annotated[str | None, typer.Option("--folder", help="Document folder.")] = None,
+    storage: Annotated[str | None, typer.Option("--storage", help="Storage name.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Fill form fields by name, updating the stored PDF."""
+
+    grouped: dict[str, list[str]] = {}
+    for item in fields:
+        field_name, separator, value = item.partition("=")
+        if not separator or not field_name:
+            raise typer.BadParameter("Use NAME=VALUE.", param_hint="--field")
+        grouped.setdefault(field_name, []).append(value)
+    values: dict[str, str | bool | Sequence[str]] = {
+        key: items[0] if len(items) == 1 else items for key, items in grouped.items()
+    }
+    result = _run(lambda: operations.fill_form_fields(name, values, folder, storage))
+    if as_json:
+        _json(result)
+        return
+    console.print(
+        f"Updated {len(result['updated'])} form field(s) in {result['name']}.", markup=False
     )
 
 

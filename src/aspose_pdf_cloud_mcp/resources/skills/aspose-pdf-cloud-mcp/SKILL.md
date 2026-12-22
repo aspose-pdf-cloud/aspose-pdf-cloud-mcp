@@ -1,6 +1,6 @@
 ---
 name: aspose-pdf-cloud-mcp
-description: Use the Aspose PDF Cloud Codex plugin, CLI, and MCP server for PDF and storage automation. Use for setup in Codex or Claude Code, listing/uploading/downloading cloud files, merging or splitting PDFs, converting to PDF/A, Word, Excel, or PowerPoint, extracting PDF text, tables, images, or embedded attachments, writing sample prompts, running authorized smoke tests, or troubleshooting setup and credentials.
+description: Use the Aspose PDF Cloud Codex plugin, CLI, and MCP server for PDF and storage automation. Use for setup in Codex or Claude Code, listing/uploading/downloading cloud files, merging or splitting PDFs, converting to PDF/A, Word, Excel, or PowerPoint, extracting PDF text, tables, images, or embedded attachments, adding, changing, or removing PDF passwords, listing or filling PDF form fields, writing sample prompts, running authorized smoke tests, or troubleshooting setup and credentials.
 ---
 
 # Aspose.PDF Cloud MCP
@@ -31,6 +31,11 @@ When Aspose.PDF MCP tools are active, use them for:
 - `convert_pdf_to_pdfa(name, out_path, pdfa_version="PDF/A-1B", folder=None, storage=None)`
 - `convert_pdf(name, out_path, folder=None, storage=None)` saves the output in
   Aspose storage. Use `.docx`, `.xlsx`, or `.pptx` in `out_path` to select the format.
+- `encrypt_pdf(name, user_password, owner_password, algorithm="AESx256", folder=None, storage=None)`
+- `decrypt_pdf(name, password, folder=None, storage=None)`
+- `change_pdf_password(name, owner_password, new_user_password, new_owner_password, folder=None, storage=None)`
+- `list_form_fields(name, folder=None, storage=None)`
+- `fill_form_fields(name, values, folder=None, storage=None)`
 - `extract_text(name, folder=None, storage=None)`
 - `extract_tables(name, pages=None, folder=None, storage=None)`
 - `list_images(name, pages=None, folder=None, storage=None)`
@@ -42,6 +47,14 @@ When Aspose.PDF MCP tools are active, use them for:
 
 List attachments to get the one-based index before extracting a single file.
 Use explicit local destinations and preserve the default overwrite protection.
+
+Password and `fill_form_fields` tools replace the stored PDF. Confirm the target
+first unless the user named the exact file and asked for that change. Never
+invent, repeat, or summarize passwords; offer the CLI's hidden prompts when the
+user would rather not type one in chat.
+
+Call `list_form_fields` before `fill_form_fields`. Use text for `Text` fields,
+`true` or `false` for `Boolean`, and an option from `values` for `List`.
 
 ### Error Handling
 
