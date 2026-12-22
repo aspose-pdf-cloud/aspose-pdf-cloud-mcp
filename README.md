@@ -87,6 +87,11 @@ aspose-pdf-cloud-cli pdf convert-pdfa sample.pdf /archive/sample-pdfa.pdf --type
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.docx
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.xlsx
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.pptx
+aspose-pdf-cloud-cli pdf encrypt sample.pdf
+aspose-pdf-cloud-cli pdf change-password sample.pdf
+aspose-pdf-cloud-cli pdf decrypt sample.pdf
+aspose-pdf-cloud-cli pdf list-fields form.pdf
+aspose-pdf-cloud-cli pdf fill-fields form.pdf --field "Full Name=Ann Lee" --field "Agree=true"
 aspose-pdf-cloud-cli pdf extract-text sample.pdf --output sample.txt
 aspose-pdf-cloud-cli pdf extract-text sample.pdf --output sample.txt --overwrite
 aspose-pdf-cloud-cli pdf extract-tables sample.pdf --output tables.json
@@ -144,6 +149,58 @@ aspose-pdf-cloud-cli skill install claude-code --project
 
 Use `--force` to replace an existing installed copy. More details are in
 [docs/agent-skill.md](https://github.com/aspose-pdf-cloud/aspose-pdf-cloud-mcp/blob/main/docs/agent-skill.md).
+
+## Protect PDFs with passwords
+
+These commands change the PDF in Aspose storage **in place**. Keep a copy if
+you need the original.
+
+```powershell
+apdf pdf encrypt sample.pdf --algorithm AESx256
+apdf pdf change-password sample.pdf
+apdf pdf decrypt sample.pdf
+```
+
+The user password opens the document. The owner password controls permissions
+and is needed to change passwords. Algorithms are `AESx256` (default),
+`AESx128`, `RC4x128`, and `RC4x40`; use the RC4 options only for old readers.
+
+There is no password option, because command arguments end up in shell history
+and process lists. The commands use hidden prompts, or these environment
+variables for scripts:
+
+| Command | Variables |
+|---------|-----------|
+| `encrypt` | `APDF_USER_PASSWORD`, `APDF_OWNER_PASSWORD` |
+| `decrypt` | `APDF_PASSWORD` |
+| `change-password` | `APDF_OWNER_PASSWORD`, `APDF_NEW_USER_PASSWORD`, `APDF_NEW_OWNER_PASSWORD` |
+
+The MCP tools are `encrypt_pdf(name, user_password, owner_password, algorithm,
+folder, storage)`, `decrypt_pdf(name, password, folder, storage)`, and
+`change_pdf_password(name, owner_password, new_user_password,
+new_owner_password, folder, storage)`. Passwords given to an MCP tool pass
+through the AI client and may stay in its chat history, so prefer the CLI for
+sensitive ones. See [docs/security.md](https://github.com/aspose-pdf-cloud/aspose-pdf-cloud-mcp/blob/main/docs/security.md).
+
+## Fill PDF form fields
+
+```powershell
+apdf pdf list-fields form.pdf
+apdf pdf fill-fields form.pdf --field "Full Name=Ann Lee" --field "Agree=true" --field "Color=green"
+```
+
+`list-fields` prints each field's `name`, `type`, `values`, and
+`selected_items` as JSON. `fill-fields` updates the stored PDF in place:
+
+- `Text` fields take text.
+- `Boolean` fields (check boxes) take `true` or `false`.
+- `List` fields (radio buttons, list boxes, combo boxes) take the text of an
+  option from `values`. Repeat `--field` with the same name to select several.
+
+Unknown fields and invalid values are rejected before anything is written.
+The MCP tools are `list_form_fields(name, folder, storage)` and
+`fill_form_fields(name, values, folder, storage)`, where `values` maps field
+names to text, `true`/`false`, or a list of options.
 
 ## Extract PDF attachments
 

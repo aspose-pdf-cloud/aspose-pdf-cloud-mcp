@@ -56,6 +56,14 @@ Extract all tables from /reports/q1.pdf and save the result locally as ./reports
 Extract tables from pages 1, 3, 4 through 7, and 10 of /reports/q1.pdf.
 ```
 
+```text
+List the form fields in /forms/application.pdf, then set Full Name to Ann Lee and check Agree.
+```
+
+```text
+Give me the apdf command to password-protect /reports/q1.pdf so I can type the passwords myself.
+```
+
 ## Safe Workflows
 
 ```text

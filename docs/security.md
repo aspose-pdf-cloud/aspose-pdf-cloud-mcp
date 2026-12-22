@@ -44,6 +44,20 @@ CLI and MCP failures use stable error codes such as `validation_error`,
 exception messages are written only as redacted stderr diagnostics and are
 never returned over the protocol.
 
+## PDF Passwords
+
+- Password commands have no password option. They read hidden prompts or
+  `APDF_*` environment variables, so passwords stay out of shell history and
+  process lists.
+- Results never include passwords. Error messages and urllib3 log records are
+  redacted, including the request URLs logged when a connection is retried.
+- The Aspose API takes PDF passwords as Base64 URL query parameters. Base64 is
+  not encryption: use an HTTPS base URL, and remember that proxies or
+  self-hosted servers may record request URLs.
+- MCP tool arguments pass through the MCP client and its model, and may be kept
+  in chat history. This server cannot prevent that. Use the CLI for sensitive
+  passwords.
+
 ## Local Writes
 
 Downloads, extracted text, and JSON exports use same-directory temporary files

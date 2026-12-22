@@ -95,11 +95,21 @@ the CLI:
 - `convert_pdf(name, out_path, folder=None, storage=None)` saves a PDF as Word,
   Excel, or PowerPoint in Aspose storage. The `out_path` extension selects the
   format (`.docx`, `.xlsx`, or `.pptx`).
+- `encrypt_pdf(name, user_password, owner_password, algorithm="AESx256", folder=None, storage=None)`
+- `decrypt_pdf(name, password, folder=None, storage=None)`
+- `change_pdf_password(name, owner_password, new_user_password, new_owner_password, folder=None, storage=None)`
+- `list_form_fields(name, folder=None, storage=None)`
+- `fill_form_fields(name, values, folder=None, storage=None)` with `values` such
+  as `{"Full Name": "Ann Lee", "Agree": true, "Color": "green"}`
 - `extract_text`
 - `extract_tables` with optional `pages`, for example `1,3,4-7,10`
 - `list_images` with optional `pages`, for example `1,3,4-7,10`
 - `extract_images` with optional `pages`
 - `extract_image` by one-based page and image index
+
+The password and `fill_form_fields` tools replace the PDF in Aspose storage.
+Passwords passed to MCP tools go through the MCP client; see
+[security.md](security.md#pdf-passwords).
 
 ## Agent Skill
 

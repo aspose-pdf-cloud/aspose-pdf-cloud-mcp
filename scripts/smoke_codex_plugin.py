@@ -40,7 +40,16 @@ async def main() -> None:
         ):
             initialized = await session.initialize()
             tools = await session.list_tools()
-            assert {"convert_pdf", "list_pdfa_versions", "list_files"} <= {
+            assert {
+                "convert_pdf",
+                "encrypt_pdf",
+                "decrypt_pdf",
+                "change_pdf_password",
+                "list_form_fields",
+                "fill_form_fields",
+                "list_pdfa_versions",
+                "list_files",
+            } <= {
                 tool.name for tool in tools.tools
             }
             conversion = tool_payload(

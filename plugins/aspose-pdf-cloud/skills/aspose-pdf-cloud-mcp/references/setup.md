@@ -69,6 +69,11 @@ aspose-pdf-cloud-cli pdf convert-pdfa sample.pdf /archive/sample-pdfa.pdf --type
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.docx
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.xlsx
 aspose-pdf-cloud-cli pdf convert sample.pdf /archive/sample.pptx
+aspose-pdf-cloud-cli pdf encrypt sample.pdf
+aspose-pdf-cloud-cli pdf change-password sample.pdf
+aspose-pdf-cloud-cli pdf decrypt sample.pdf
+aspose-pdf-cloud-cli pdf list-fields form.pdf
+aspose-pdf-cloud-cli pdf fill-fields form.pdf --field "Full Name=Ann Lee" --field "Agree=true"
 aspose-pdf-cloud-cli pdf extract-text sample.pdf --output sample.txt
 aspose-pdf-cloud-cli pdf extract-tables sample.pdf --output tables.json
 aspose-pdf-cloud-cli pdf extract-tables sample.pdf --pages 1,3,4-7,10 --output tables.json

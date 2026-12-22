@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Encrypt and decrypt PDFs and change their passwords through the CLI and MCP
+  server. The CLI reads passwords from hidden prompts or environment variables.
+- List and fill PDF form fields through the CLI and MCP server.
+
+### Security
+
+- Redact PDF passwords from error messages and from the request URLs that
+  urllib3 logs when it retries a connection.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

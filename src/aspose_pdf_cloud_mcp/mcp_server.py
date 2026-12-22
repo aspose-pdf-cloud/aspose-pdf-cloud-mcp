@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from functools import wraps
-from typing import ParamSpec
+from typing import Annotated, ParamSpec
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
+from pydantic import Field
 
 from . import __version__, operations
 from .mcp_adapter import call_tool
@@ -22,6 +23,10 @@ mcp = MCPServer(
 )
 
 P = ParamSpec("P")
+# Tells clients that support it to mask the argument.
+Password = Annotated[
+    str, Field(json_schema_extra={"format": "password", "writeOnly": True})
+]
 
 
 def _register_tool(func: Callable[P, ToolResponse]) -> Callable[P, ToolResponse]:
@@ -273,6 +278,101 @@ def extract_attachments(
         storage,
         overwrite=overwrite,
     )
+
+
+@_register_tool
+def encrypt_pdf(
+    name: str,
+    user_password: Password,
+    owner_password: Password,
+    algorithm: str = "AESx256",
+    folder: str | None = None,
+    storage: str | None = None,
+) -> ToolResponse:
+    """Password-protect a PDF in Aspose storage. Replaces the stored file.
+
+    The user password opens the document; the owner password controls permissions.
+    Algorithm is AESx256, AESx128, RC4x128, or RC4x40. Never repeat passwords in replies.
+    """
+
+    return call_tool(
+        operations.encrypt_pdf,
+        name,
+        user_password,
+        owner_password,
+        algorithm,
+        folder,
+        storage,
+    )
+
+
+@_register_tool
+def decrypt_pdf(
+    name: str,
+    password: Password,
+    folder: str | None = None,
+    storage: str | None = None,
+) -> ToolResponse:
+    """Remove password protection from a PDF. Replaces the stored file.
+
+    Never repeat the password in replies.
+    """
+
+    return call_tool(operations.decrypt_pdf, name, password, folder, storage)
+
+
+@_register_tool
+def change_pdf_password(
+    name: str,
+    owner_password: Password,
+    new_user_password: Password,
+    new_owner_password: Password,
+    folder: str | None = None,
+    storage: str | None = None,
+) -> ToolResponse:
+    """Change both passwords of a protected PDF. Replaces the stored file.
+
+    Requires the current owner password. Never repeat passwords in replies.
+    """
+
+    return call_tool(
+        operations.change_pdf_password,
+        name,
+        owner_password,
+        new_user_password,
+        new_owner_password,
+        folder,
+        storage,
+    )
+
+
+@_register_tool
+def list_form_fields(
+    name: str, folder: str | None = None, storage: str | None = None
+) -> ToolResponse:
+    """List PDF form fields with their names, types, and current values.
+
+    For fields of type List, values holds the options and selected_items the
+    one-based numbers of the selected options.
+    """
+
+    return call_tool(operations.list_form_fields, name, folder, storage)
+
+
+@_register_tool
+def fill_form_fields(
+    name: str,
+    values: dict[str, str | bool | list[str]],
+    folder: str | None = None,
+    storage: str | None = None,
+) -> ToolResponse:
+    """Fill PDF form fields by name. Updates the stored file.
+
+    Call list_form_fields first for names, types, and options. Use text for Text
+    fields, true or false for Boolean, and option text (or a list) for List.
+    """
+
+    return call_tool(operations.fill_form_fields, name, values, folder, storage)
 
 
 def main() -> None:
