@@ -1,5 +1,8 @@
 # Codex plugin upgrade plan
 
+This is the original plan for the plugin, which shipped in 1.2.0. It describes
+the repository as it was before that release.
+
 Package Aspose.PDF Cloud as an installable Codex plugin that bundles its agent
 skill and launches the existing local MCP server. Start with a repo marketplace
 for Codex desktop and verify Codex CLI support during the pilot. Treat the
